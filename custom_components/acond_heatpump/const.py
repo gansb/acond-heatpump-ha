@@ -32,8 +32,9 @@ MAX_DHW_TEMP: Final = 70
 
 STATIC_URL: Final = "/acond_heatpump"
 
-# Block sizes read every poll (0-based addresses)
-INPUT_COUNT: Final = 18  # 30001..30018
+# Block sizes / layout of the input space (0-based addresses)
+BASE_INPUT_COUNT: Final = 18  # 30001..30018, available on every firmware
+INPUT_COUNT: Final = 76  # 30001..30076, extended registers probe at startup
 HOLDING_COUNT: Final = 12  # 40001..40012
 
 # ---- Input registers (30001 = index 0) ----
@@ -55,6 +56,55 @@ IN_REGULATION: Final = 14
 IN_T_BRINE: Final = 15
 IN_HEARTBEAT: Final = 16
 IN_T_OUTLET: Final = 17
+
+# ---- Extended input registers (30001 = index 0, big-endian 32-bit word pairs) ----
+IN_T_SET_OUTLET: Final = 18  # 30019 T_set_water_outlet
+IN_COMP_RPM_MAX: Final = 19  # 30020
+IN_ERR_NUMBER: Final = 20  # 30021
+IN_ERR_NUMBER_SECMONO: Final = 21  # 30022
+IN_ERR_NUMBER_DRIVER: Final = 22  # 30023
+IN_COMP_RPM_ACT: Final = 23  # 30024
+IN_OB_TC_PWM_MAN: Final = 24  # 30025
+IN_OB_TC_MAN_PAN: Final = 25  # 30026
+IN_EIPWR_TC: Final = 26  # 30027 electrical input power, W
+IN_HEATING_CAP: Final = 27  # 30028 heating capacity, W
+IN_COP_HEATING: Final = 28  # 30029 x10
+IN_T02_PLC: Final = 29  # 30030
+IN_MANUAL_EH: Final = 30  # 30031
+IN_SILENT_MODE: Final = 31  # 30032
+IN_SILENT_MODE_START: Final = 32  # 30033 minutes of day
+IN_SILENT_MODE_STOP: Final = 33  # 30034 minutes of day
+IN_TES: Final = 34  # 30035+30036 total energy supplied, x0.1 kWh
+IN_EES: Final = 36  # 30037+30038 electrical energy supplied, x0.1 kWh
+IN_TED: Final = 38  # 30039 thermal energy today, x0.1 kWh, resets at midnight
+IN_EED: Final = 39  # 30040 electrical energy today, x0.1 kWh, resets at midnight
+IN_SCOP: Final = 40  # 30041 x10
+IN_T_ACT_HP: Final = 41  # 30042 high pressure side
+IN_T_ACT_LP: Final = 42  # 30043 low pressure side
+IN_THERMAL_POWER: Final = 43  # 30044 nominal capacity class, see THERMAL_POWER
+IN_HP_COMPONENT_STATUS: Final = 44  # 30045 bit field
+IN_FAN_SPEED_PERCENT: Final = 45  # 30046
+IN_EEV_STEPS: Final = 46  # 30047
+IN_T_ACT_SUCTION: Final = 47  # 30048
+IN_T_ACT_DISCHARGE: Final = 48  # 30049
+IN_COMP_HOURS: Final = 49  # 30050+30051 hours
+IN_COMP_MIN: Final = 51  # 30052 minutes
+IN_FAN_HOURS: Final = 52  # 30053+30054 hours
+IN_FAN_MIN: Final = 54  # 30055 minutes
+IN_RV_HOURS: Final = 55  # 30056+30057 reversing valve hours
+IN_RV_MIN: Final = 57  # 30058 minutes
+IN_PUMP_HOURS: Final = 58  # 30059+30060 hours
+IN_PUMP_MIN: Final = 60  # 30061 minutes
+IN_BIVALENCE1_HOURS: Final = 61  # 30062+30063 hours
+IN_BIVALENCE1_MIN: Final = 63  # 30064 minutes
+IN_BIVALENCE2_HOURS: Final = 64  # 30065+30066 hours
+IN_BIVALENCE2_MIN: Final = 66  # 30067 minutes
+IN_RESET_PLC: Final = 67  # 30068
+IN_COOLING_ENERGY: Final = 68  # 30069+30070 x0.1 kWh (no sensor - untested)
+IN_ECE: Final = 70  # 30071+30072 x0.1 kWh (no sensor - untested)
+IN_CED: Final = 72  # 30073 x0.1 kWh, resets at midnight (no sensor - untested)
+IN_EECD: Final = 73  # 30074 x0.1 kWh, resets at midnight (no sensor - untested)
+IN_COMP_STARTS: Final = 74  # 30075+30076 compressor start count
 
 # ---- Holding registers (40001 = index 0) ----
 HR_T_SET_INDOOR1: Final = 0
@@ -96,3 +146,6 @@ MODE_READ: Final = {0: "auto", 1: "heat_pump", 3: "backup", 4: "off", 5: "manual
 MODE_OPTIONS: Final = ["auto", "heat_pump", "backup", "off", "manual", "cooling"]
 
 REGULATION_OPTIONS: Final = ["acondtherm", "equitherm", "manual"]
+
+# 30044 Thermal_Power is a nominal capacity class, not a live measurement
+THERMAL_POWER: Final = {1: "12 kW", 2: "5 kW", 6: "20 kW"}

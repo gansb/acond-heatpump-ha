@@ -24,7 +24,7 @@ Home Assistant integration for **Acond Therm** heat pumps over **Modbus TCP** �
 
 ## ✨ Features
 
-- **Modbus TCP** polling of all registers the Acond firmware exposes (input `30001–30018`, holding `40001–40012`) in two requests, set up from the UI
+- **Modbus TCP**: a one-time startup probe finds which of the input registers `30001–30076` your firmware exposes (missing registers simply create no sensors); afterwards they are polled, together with holding `40001–40012`, in a small number of bulk requests, set up from the UI
 - **Sensors**: circuit 1 & 2 (actual / target), DHW (actual / target), flow water, return water (actual / target), outdoor air, brine, communication heartbeat
 - **Status bits** from `TC_status` decoded into binary sensors: running, compressor, fault, DHW heating, circulation, defrost, backup heater (bivalence), summer mode, cooling
 - **Control**:
@@ -122,6 +122,17 @@ Addresses are **0-based** on the wire (`30001` → input `0`, `40001` → holdin
 | 30016 | input 15 | Brine (ground/water units) | `sensor.acond_solanka` |
 | 30017 | input 16 | Heartbeat counter 0–255 | `sensor.acond_heartbeat` |
 | 30018 | input 17 | Flow (outlet) water | `sensor.acond_vystupni_voda` |
+| 30019–30076 | input 18–75 | Extended read-only diagnostics | see below |
+
+Extended registers (read-only sensors, names follow the heat pump's web interface):
+`T_set_water_outlet` · `Comp_rpm_max` / `comp_rpm_actual` · `err_number` (+SECMono, driver) ·
+`EIPwr_TC` (W) · `HeatingCap` (W) · `COPHeating` / `SCOP` (×10) · `T02_PLC` ·
+`manual_EH` · `silent_mode` (start/stop, minutes) · `TES` / `EES` (32-bit, ×0.1 kWh) ·
+`TED` / `EED` (daily, ×0.1 kWh, reset at midnight) · `T_act_HP` / `T_act_LP` ·
+`HP_component_status` · `Fan_Speed_Percent` (%) · `EEV_steps` · `T_act_suction` / `T_act_discharge` ·
+runtime hours/min for compressor, fan, reversing valve (RV), pump, bivalence 1 & 2 ·
+`RESET_PLC` · compressor start count (30075/30076, 32-bit) · nominal power class (30044).
+Cooling energy registers (30069–30074) are currently not exposed.
 | 40001 | holding 0 | Circuit 1 target (write) | `climate.acond_okruh_1` |
 | 40005 | holding 4 | DHW target (write) | `climate.acond_tuv` |
 | 40006 | holding 5 | `TC_set` mode bits (write) | `select.acond_rezim_tc`, `sensor.acond_tc_set_raw` (disabled by default) |

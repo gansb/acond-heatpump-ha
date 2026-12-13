@@ -13,8 +13,10 @@ pytest_plugins = ["pytest_homeassistant_custom_component"]
 class FakeAcond:
     """Tiny Modbus TCP server with Acond-like register contents."""
 
-    def __init__(self) -> None:
-        self.inputs = [0] * 18
+    def __init__(self, extended: bool = True) -> None:
+        self.extended = extended
+        self.fail_inputs_once = False
+        self.inputs = [0] * 76
         self.holding = [0] * 12
         # 30001.. values (x10)
         self.inputs[0] = 215  # circuit1 target
@@ -29,6 +31,38 @@ class FakeAcond:
         self.inputs[14] = 0  # AcondTherm
         self.inputs[16] = 42
         self.inputs[17] = 331
+        # extended registers (screenshots 30019-30076)
+        self.inputs[18] = 200  # outlet setpoint 20.0 °C
+        self.inputs[19] = 2988  # comp rpm max
+        self.inputs[23] = 2896  # comp rpm actual
+        self.inputs[26] = 1941  # compressor input power, W
+        self.inputs[27] = 8891  # heating capacity, W
+        self.inputs[28] = 46  # COP x10
+        self.inputs[29] = 362  # T02 36.2 °C
+        self.inputs[32] = 1320  # silent start 22:00
+        self.inputs[33] = 360  # silent stop 06:00
+        self.inputs[34], self.inputs[35] = 1, 13786  # TES 79322 -> 7932.2 kWh
+        self.inputs[36], self.inputs[37] = 0, 19520  # EES -> 1952.0 kWh
+        self.inputs[38] = 433  # TED
+        self.inputs[39] = 102  # EED
+        self.inputs[40] = 41  # SCOP x10
+        self.inputs[41] = 430  # high pressure temp
+        self.inputs[42] = (-6) & 0xFFFF  # low pressure temp -0.6 °C
+        self.inputs[45] = 50  # fan speed %
+        self.inputs[46] = 21  # EEV steps
+        self.inputs[47] = 68  # suction 6.8 °C
+        self.inputs[48] = 611  # discharge 61.1 °C
+        self.inputs[49], self.inputs[50] = 0, 1077  # compressor hours
+        self.inputs[51] = 56  # compressor minutes
+        self.inputs[52], self.inputs[53] = 0, 1157  # fan hours
+        self.inputs[54] = 33
+        self.inputs[55], self.inputs[56] = 0, 19  # reversing valve hours
+        self.inputs[57] = 42
+        self.inputs[58], self.inputs[59] = 0, 2362  # pump hours
+        self.inputs[60] = 10
+        self.inputs[61], self.inputs[62] = 0, 1  # bivalence 1 hours
+        self.inputs[63] = 10
+        self.inputs[74], self.inputs[75] = 0, 981  # CSC
         self.holding[0] = 215
         self.holding[4] = 460
         self.holding[5] = 0b1_0000_0001  # summer bit 8 + auto bit 0
@@ -59,7 +93,13 @@ class FakeAcond:
                 if fc in (3, 4):
                     addr, count = struct.unpack(">HH", pdu[1:5])
                     regs = self.holding if fc == 3 else self.inputs
-                    if addr + count > len(regs):
+                    if fc == 4 and addr >= 18 and not self.extended:
+                        # firmware variant without the extended registers
+                        resp = bytes([fc | 0x80, 2])
+                    elif fc == 4 and self.fail_inputs_once:
+                        self.fail_inputs_once = False
+                        resp = bytes([fc | 0x80, 4])
+                    elif addr + count > len(regs):
                         resp = bytes([fc | 0x80, 2])
                     else:
                         data = regs[addr : addr + count]
@@ -83,6 +123,15 @@ class FakeAcond:
 @pytest.fixture
 async def fake_acond(socket_enabled):
     server = FakeAcond()
+    await server.start()
+    yield server
+    await server.stop()
+
+
+@pytest.fixture
+async def fake_acond_base_only(socket_enabled):
+    """Firmware variant that does not expose the extended registers (30019+)."""
+    server = FakeAcond(extended=False)
     await server.start()
     yield server
     await server.stop()

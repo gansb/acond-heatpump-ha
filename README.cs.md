@@ -24,7 +24,7 @@ Integrace tepelného čerpadla **Acond Therm** do Home Assistantu přes **Modbus
 
 ## ✨ Funkce
 
-- čtení všech registrů, které firmware Acond zpřístupňuje (input `30001–30018`, holding `40001–40012`), dvěma dotazy přes **Modbus TCP**, nastavení v UI
+- **Modbus TCP**: jednorázový průzkum při spuštění zjistí, které input registry `30001–30076` vaše firmware má (chybějící nevytvoří senzory); poté se čtou spolu s holding `40001–40012` malým počtem hromadných dotazů, nastavení v UI
 - **Senzory**: okruh 1 a 2 (aktuální / žádaná), TUV (aktuální / žádaná), výstupní voda, zpátečka (aktuální / žádaná), venkovní teplota, solanka, heartbeat komunikace
 - **Stavové bity** z `TC_status` jako binární senzory: TČ zapnuto, kompresor, porucha, ohřev TUV, oběh okruhu 1, odtávání, bivalence, letní provoz, chlazení
 - **Ovládání**:

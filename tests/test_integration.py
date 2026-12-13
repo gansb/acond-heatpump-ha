@@ -127,6 +127,36 @@ async def test_writes(hass: HomeAssistant, fake_acond) -> None:
     assert fake_acond.writes[-1] == (7, 355)
 
 
+async def test_extended_sensors(hass: HomeAssistant, fake_acond) -> None:
+    await _setup(hass, fake_acond.port)
+
+    assert hass.states.get("sensor.acond_vystupni_voda_zadana").state == "20.0"
+    assert hass.states.get("sensor.acond_otacky_kompresoru_aktualni").state == "2896"
+    assert hass.states.get("sensor.acond_prikon_kompresoru").state == "1941"
+    assert hass.states.get("sensor.acond_topny_vykon").state == "8891"
+    assert hass.states.get("sensor.acond_cop").state == "4.6"
+    assert hass.states.get("sensor.acond_scop").state == "4.1"
+    assert hass.states.get("sensor.acond_energie_celkem").state == "7932.2"
+    assert hass.states.get("sensor.acond_energie_el").state == "1952.0"
+    assert hass.states.get("sensor.acond_energie_ted").state == "43.3"
+    assert hass.states.get("sensor.acond_energie_eed").state == "10.2"
+    assert hass.states.get("sensor.acond_hodiny_kompresoru").state == "1077"
+    assert hass.states.get("sensor.acond_hodiny_ventilatoru").state == "1157"
+    assert hass.states.get("sensor.acond_hodiny_cerpadla").state == "2362"
+    assert hass.states.get("sensor.acond_otacky_ventilatoru").state == "50"
+    assert hass.states.get("sensor.acond_saci_teplota").state == "6.8"
+    assert hass.states.get("sensor.acond_vystlacna_teplota").state == "61.1"
+    assert hass.states.get("sensor.acond_tichy_rezim_od").state == "1320"
+    assert hass.states.get("sensor.acond_pocet_startu").state == "981"
+    assert hass.states.get("sensor.acond_stav_komponent").state == "0"
+    assert hass.states.get("sensor.acond_trida_vykonu").state == "unknown"
+    assert hass.states.get("sensor.acond_energie_chlazeni") is None
+    assert hass.states.get("sensor.acond_energie_ece") is None
+    assert hass.states.get("sensor.acond_energie_ced") is None
+    assert hass.states.get("sensor.acond_energie_eecd") is None
+    assert hass.states.get("sensor.acond_otacky_ventilatoru").attributes["unit_of_measurement"] == "%"
+
+
 async def test_options_add_circuit2(hass: HomeAssistant, fake_acond) -> None:
     entry = await _setup(hass, fake_acond.port)
     result = await hass.config_entries.options.async_init(entry.entry_id)
@@ -202,6 +232,35 @@ async def test_options_invalid_dhw_range(hass: HomeAssistant, fake_acond) -> Non
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "invalid_dhw_range"}
+
+
+async def test_firmware_without_extended_registers(hass: HomeAssistant, fake_acond_base_only) -> None:
+    entry = await _setup(hass, fake_acond_base_only.port)
+    coordinator = entry.runtime_data
+    assert list(coordinator._ranges) == [(0, 18)]
+    assert 18 not in coordinator.supported
+
+    # base entities still there
+    assert hass.states.get("sensor.acond_heartbeat").state == "42"
+    assert hass.states.get("climate.acond_tuv") is not None
+    # extended entities are not created
+    assert hass.states.get("sensor.acond_prikon_kompresoru") is None
+    assert hass.states.get("sensor.acond_hodiny_kompresoru") is None
+    assert hass.states.get("sensor.acond_pocet_startu") is None
+
+
+async def test_extended_block_carry_forward(hass: HomeAssistant, fake_acond) -> None:
+    entry = await _setup(hass, fake_acond.port)
+    assert hass.states.get("sensor.acond_hodiny_kompresoru").state == "1077"
+
+    # the extended block answers with an exception once; last values are kept
+    fake_acond.fail_inputs_once = True
+    await entry.runtime_data.async_refresh()
+    assert hass.states.get("sensor.acond_hodiny_kompresoru").state == "1077"
+
+    # next poll works again
+    await entry.runtime_data.async_refresh()
+    assert hass.states.get("sensor.acond_hodiny_kompresoru").state == "1077"
 
 
 async def test_unload(hass: HomeAssistant, fake_acond) -> None:

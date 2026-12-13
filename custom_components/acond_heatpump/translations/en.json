@@ -85,6 +85,129 @@
       "flow": {
         "name": "Flow water"
       },
+      "outlet_set": {
+        "name": "Flow water target"
+      },
+      "comp_rpm_max": {
+        "name": "Compressor speed max"
+      },
+      "comp_rpm_actual": {
+        "name": "Compressor speed"
+      },
+      "err_number": {
+        "name": "Error number"
+      },
+      "err_number_secmono": {
+        "name": "Error number SECMono"
+      },
+      "err_number_driver": {
+        "name": "Error number driver"
+      },
+      "eipwr_tc": {
+        "name": "Compressor input power"
+      },
+      "heating_cap": {
+        "name": "Heating capacity"
+      },
+      "cop_heating": {
+        "name": "COP (heating)"
+      },
+      "t02_plc": {
+        "name": "T02 temperature"
+      },
+      "manual_eh": {
+        "name": "Manual backup heater"
+      },
+      "silent_mode": {
+        "name": "Silent mode"
+      },
+      "silent_mode_start": {
+        "name": "Silent mode start"
+      },
+      "silent_mode_stop": {
+        "name": "Silent mode stop"
+      },
+      "tes": {
+        "name": "Total energy supplied"
+      },
+      "ees": {
+        "name": "Electrical energy supplied"
+      },
+      "ted": {
+        "name": "Thermal energy today"
+      },
+      "eed": {
+        "name": "Electrical energy today"
+      },
+      "scop": {
+        "name": "SCOP"
+      },
+      "hp_temp": {
+        "name": "High-pressure temperature"
+      },
+      "lp_temp": {
+        "name": "Low-pressure temperature"
+      },
+      "thermal_power": {
+        "name": "Power class"
+      },
+      "hp_component_status": {
+        "name": "HP component status"
+      },
+      "fan_speed_percent": {
+        "name": "Fan speed"
+      },
+      "eev_steps": {
+        "name": "EEV steps"
+      },
+      "suction_temp": {
+        "name": "Suction temperature"
+      },
+      "discharge_temp": {
+        "name": "Discharge temperature"
+      },
+      "compressor_hours": {
+        "name": "Compressor runtime"
+      },
+      "compressor_min": {
+        "name": "Compressor minutes"
+      },
+      "fan_hours": {
+        "name": "Fan runtime"
+      },
+      "fan_min": {
+        "name": "Fan minutes"
+      },
+      "rv_hours": {
+        "name": "Reversing valve runtime"
+      },
+      "rv_min": {
+        "name": "Reversing valve minutes"
+      },
+      "pump_hours": {
+        "name": "Circulation pump runtime"
+      },
+      "pump_min": {
+        "name": "Circulation pump minutes"
+      },
+      "bivalence_1_hours": {
+        "name": "Bivalence 1 runtime"
+      },
+      "bivalence_1_min": {
+        "name": "Bivalence 1 minutes"
+      },
+      "bivalence_2_hours": {
+        "name": "Bivalence 2 runtime"
+      },
+      "bivalence_2_min": {
+        "name": "Bivalence 2 minutes"
+      },
+      "reset_plc": {
+        "name": "PLC reset"
+      },
+      "compressor_starts": {
+        "name": "Compressor starts"
+      },
       "mode": {
         "name": "Mode",
         "state": {

@@ -10,7 +10,22 @@ projekt používá [sémantické verzování](https://semver.org/lang/cs/).
 ### Přidáno
 - Nastavitelné meze termostatu TUV (min/max) v možnostech integrace
   (výchozí 10/46 °C, povolený rozsah 10–70 °C); chybová hláška při neplatném rozsahu.
-- Testy: limity TUV z možností, zamítnutí hodnoty nad maximem, validační chyba nesmyslného rozsahu.
+- Pouze pro čtení senzory rozšířených registrů 30019–30076: příkon a topný výkon (W),
+  COP/SCOP, teploty (vysokotlaká/nízkotlaká strana, sací, výfuková, T02),
+  provozní doby a minuty (kompresor, ventilátor, reverzní ventil, čerpadlo, bivalence 1/2),
+  celkové energie TES/EES (32bit, ×0,1 kWh), denní energie TED/EED (×0,1 kWh,
+  reset o půlnoci), otáčky kompresoru a ventilátoru (%), kroky EEV, čísla poruch,
+  tichý režim a jeho okno, manuální ohřev, reset PLC, stav komponent,
+  třída výkonu a počet startů kompresoru.
+- Jednotky a interpretace vybraných registrů opraveny podle reference
+  (pavorlechre/homeassistant-acond); energie chlazení (30069–30074) bez senzorů,
+  dokud nejsou ověřitelné.
+- Při spuštění se každý rozšířený registr (30019+) prozkoumá zvlášť; registr,
+  který firmware nemá (Modbus výjimka „illegal data address"), se nečte a jeho
+  senzory se nevytvoří. Čtení pak probíhá jen podpořenými bloky a při chybě
+  bloku se zachovají poslední hodnoty.
+- Testy: limity TUV z možností, zamítnutí hodnoty nad maximem, validační chyba nesmyslného rozsahu,
+  hodnoty rozšířených senzorů proti simulovanému TČ.
 
 ## [2.0.0] - 2026-11-16
 

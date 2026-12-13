@@ -85,6 +85,129 @@
       "flow": {
         "name": "Výstupní voda"
       },
+      "outlet_set": {
+        "name": "Žádaná výstupní voda"
+      },
+      "comp_rpm_max": {
+        "name": "Max. otáčky kompresoru"
+      },
+      "comp_rpm_actual": {
+        "name": "Otáčky kompresoru"
+      },
+      "err_number": {
+        "name": "Číslo poruchy"
+      },
+      "err_number_secmono": {
+        "name": "Číslo poruchy SECMono"
+      },
+      "err_number_driver": {
+        "name": "Číslo poruchy driver"
+      },
+      "eipwr_tc": {
+        "name": "Elektrický příkon kompresoru"
+      },
+      "heating_cap": {
+        "name": "Topný výkon"
+      },
+      "cop_heating": {
+        "name": "COP (topení)"
+      },
+      "t02_plc": {
+        "name": "Teplota T02"
+      },
+      "manual_eh": {
+        "name": "Manuální elektrický ohřev"
+      },
+      "silent_mode": {
+        "name": "Tichý režim"
+      },
+      "silent_mode_start": {
+        "name": "Tichý režim od"
+      },
+      "silent_mode_stop": {
+        "name": "Tichý režim do"
+      },
+      "tes": {
+        "name": "Celková dodaná energie"
+      },
+      "ees": {
+        "name": "Dodaná elektrická energie"
+      },
+      "ted": {
+        "name": "Tepelná energie dnes"
+      },
+      "eed": {
+        "name": "Elektrická energie dnes"
+      },
+      "scop": {
+        "name": "SCOP"
+      },
+      "hp_temp": {
+        "name": "Teplota vysokotlaké strany"
+      },
+      "lp_temp": {
+        "name": "Teplota nízkotlaké strany"
+      },
+      "thermal_power": {
+        "name": "Třída výkonu"
+      },
+      "hp_component_status": {
+        "name": "Stav komponent TČ"
+      },
+      "fan_speed_percent": {
+        "name": "Otáčky ventilátoru"
+      },
+      "eev_steps": {
+        "name": "Kroky EEV"
+      },
+      "suction_temp": {
+        "name": "Sací teplota"
+      },
+      "discharge_temp": {
+        "name": "Výfuková teplota"
+      },
+      "compressor_hours": {
+        "name": "Provozní doba kompresoru"
+      },
+      "compressor_min": {
+        "name": "Minuty kompresoru"
+      },
+      "fan_hours": {
+        "name": "Provozní doba ventilátoru"
+      },
+      "fan_min": {
+        "name": "Minuty ventilátoru"
+      },
+      "rv_hours": {
+        "name": "Provozní doba reverzního ventilu"
+      },
+      "rv_min": {
+        "name": "Minuty reverzního ventilu"
+      },
+      "pump_hours": {
+        "name": "Provozní doba oběhového čerpadla"
+      },
+      "pump_min": {
+        "name": "Minuty oběhového čerpadla"
+      },
+      "bivalence_1_hours": {
+        "name": "Provozní doba bivalence 1"
+      },
+      "bivalence_1_min": {
+        "name": "Minuty bivalence 1"
+      },
+      "bivalence_2_hours": {
+        "name": "Provozní doba bivalence 2"
+      },
+      "bivalence_2_min": {
+        "name": "Minuty bivalence 2"
+      },
+      "reset_plc": {
+        "name": "Reset PLC"
+      },
+      "compressor_starts": {
+        "name": "Počet startů kompresoru"
+      },
       "mode": {
         "name": "Režim",
         "state": {

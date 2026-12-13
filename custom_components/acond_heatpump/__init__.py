@@ -7,6 +7,7 @@ from pathlib import Path
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
 
 from .const import (
     CONF_DEVICE_ID,
@@ -18,7 +19,7 @@ from .const import (
     STATIC_URL,
 )
 from .coordinator import AcondConfigEntry, AcondCoordinator
-from .modbus import AcondModbusClient
+from .modbus import AcondModbusClient, ModbusError
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
@@ -51,6 +52,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: AcondConfigEntry) -> boo
     coordinator = AcondCoordinator(
         hass, entry, client, conf.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
     )
+    try:
+        await coordinator.async_probe_registers()
+    except ModbusError as err:
+        await client.close()
+        raise ConfigEntryNotReady(f"Probing input registers failed: {err}") from err
     try:
         await coordinator.async_config_entry_first_refresh()
     except Exception:
