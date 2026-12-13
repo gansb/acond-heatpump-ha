@@ -37,6 +37,9 @@ class AcondClimateDescription(ClimateEntityDescription):
     max_temp: float
     step: float
     option: str | None = None
+    # If set, the limit is overridden by the value stored under this option key
+    min_temp_option: str | None = None
+    max_temp_option: str | None = None
 
 
 CLIMATES: tuple[AcondClimateDescription, ...] = (
@@ -53,7 +56,9 @@ CLIMATES: tuple[AcondClimateDescription, ...] = (
     AcondClimateDescription(
         key="dhw", translation_key="dhw", object_id="tuv",
         current_reg=c.IN_T_ACT_DHW, target_reg=c.HR_T_SET_DHW,
-        activity_bit=c.BIT_DHW, min_temp=10, max_temp=46, step=1,
+        activity_bit=c.BIT_DHW,
+        min_temp=c.DEFAULT_DHW_MIN_TEMP, max_temp=c.DEFAULT_DHW_MAX_TEMP, step=1,
+        min_temp_option=c.CONF_DHW_MIN_TEMP, max_temp_option=c.CONF_DHW_MAX_TEMP,
     ),
 )
 
@@ -92,10 +97,10 @@ class AcondClimate(AcondEntity, ClimateEntity):
         self.entity_description = description
         min_temp = description.min_temp
         max_temp = description.max_temp
-        if description.key == "dhw":
-            # Limits are configurable in the integration options
-            min_temp = float(opts.get(c.CONF_DHW_MIN_TEMP, c.DEFAULT_DHW_MIN_TEMP))
-            max_temp = float(opts.get(c.CONF_DHW_MAX_TEMP, c.DEFAULT_DHW_MAX_TEMP))
+        if description.min_temp_option:
+            min_temp = float(opts.get(description.min_temp_option, min_temp))
+        if description.max_temp_option:
+            max_temp = float(opts.get(description.max_temp_option, max_temp))
         self._attr_min_temp = min_temp
         self._attr_max_temp = max_temp
         self._attr_target_temperature_step = description.step
