@@ -5,6 +5,13 @@ Všechny významné změny v tomto projektu jsou dokumentovány zde.
 Formát vychází z [Keep a Changelog](https://keepachangelog.com/),
 projekt používá [sémantické verzování](https://semver.org/lang/cs/).
 
+## [2.1.0] - UNRELEASED
+
+### Přidáno
+- Nastavitelné meze termostatu TUV (min/max) v možnostech integrace
+  (výchozí 10/46 °C, povolený rozsah 10–70 °C); chybová hláška při neplatném rozsahu.
+- Testy: limity TUV z možností, zamítnutí hodnoty nad maximem, validační chyba nesmyslného rozsahu.
+
 ## [2.0.0] - 2026-11-16
 
 ### Změněno

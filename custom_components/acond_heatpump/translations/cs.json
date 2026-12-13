@@ -10,17 +10,22 @@
           "device_id": "Modbus ID zařízení",
           "scan_interval": "Interval čtení",
           "circuit2": "Je zapojen 2. topný okruh",
-          "brine": "Okruh solanky (země/voda)"
+          "brine": "Okruh solanky (země/voda)",
+          "dhw_min_temp": "Minimální teplota TUV",
+          "dhw_max_temp": "Maximální teplota TUV"
         },
         "data_description": {
           "host": "IP adresa tepelného čerpadla",
-          "scan_interval": "Musí být kratší než MaxCommDataRefresh v TČ (výchozí 30 s), jinak se TČ vrátí na vlastní regulaci."
+          "scan_interval": "Musí být kratší než MaxCommDataRefresh v TČ (výchozí 30 s), jinak se TČ vrátí na vlastní regulaci.",
+          "dhw_min_temp": "Nejnižší nastavitelná teplota termostatu TUV.",
+          "dhw_max_temp": "Nejvyšší nastavitelná teplota termostatu TUV. Zvyšte jen tehdy, pokud vaše TČ podporuje vyšší teploty TUV."
         }
       }
     },
     "error": {
       "cannot_connect": "Nelze se připojit k TČ. Zkontrolujte adresu a zapnutí ModbusTCP.",
-      "unknown": "Neočekávaná chyba"
+      "unknown": "Neočekávaná chyba",
+      "invalid_dhw_range": "Minimální teplota TUV musí být nižší než maximální."
     },
     "abort": {
       "already_configured": "Toto TČ už je nastavené"
@@ -33,10 +38,14 @@
         "data": {
           "scan_interval": "Interval čtení",
           "circuit2": "Je zapojen 2. topný okruh",
-          "brine": "Okruh solanky (země/voda)"
+          "brine": "Okruh solanky (země/voda)",
+          "dhw_min_temp": "Minimální teplota TUV",
+          "dhw_max_temp": "Maximální teplota TUV"
         },
         "data_description": {
-          "scan_interval": "Musí být kratší než MaxCommDataRefresh v TČ (výchozí 30 s), jinak se TČ vrátí na vlastní regulaci."
+          "scan_interval": "Musí být kratší než MaxCommDataRefresh v TČ (výchozí 30 s), jinak se TČ vrátí na vlastní regulaci.",
+          "dhw_min_temp": "Nejnižší nastavitelná teplota termostatu TUV.",
+          "dhw_max_temp": "Nejvyšší nastavitelná teplota termostatu TUV. Zvyšte jen tehdy, pokud vaše TČ podporuje vyšší teploty TUV."
         }
       }
     }

@@ -12,6 +12,8 @@ CONF_DEVICE_ID: Final = "device_id"
 CONF_CIRCUIT2: Final = "circuit2"
 CONF_BRINE: Final = "brine"
 CONF_SCAN_INTERVAL: Final = "scan_interval"
+CONF_DHW_MIN_TEMP: Final = "dhw_min_temp"
+CONF_DHW_MAX_TEMP: Final = "dhw_max_temp"
 
 DEFAULT_PORT: Final = 502
 DEFAULT_DEVICE_ID: Final = 1
@@ -20,6 +22,13 @@ DEFAULT_DEVICE_ID: Final = 1
 DEFAULT_SCAN_INTERVAL: Final = 10
 MIN_SCAN_INTERVAL: Final = 5
 MAX_SCAN_INTERVAL: Final = 25
+
+# DHW thermostat limits; configurable in the integration options because the
+# safe range depends on the heat pump model.
+DEFAULT_DHW_MIN_TEMP: Final = 10
+DEFAULT_DHW_MAX_TEMP: Final = 46
+MIN_DHW_TEMP: Final = 10
+MAX_DHW_TEMP: Final = 70
 
 STATIC_URL: Final = "/acond_heatpump"
 

@@ -84,8 +84,9 @@ Copy `custom_components/acond_heatpump` to `/config/custom_components/` and rest
 | Polling interval | `10 s` | 5–25 s, must stay below *MaxCommDataRefresh* |
 | Heating circuit 2 | off | adds circuit 2 thermostat and sensors |
 | Brine circuit | off | ground/water units only |
+| DHW temperature limits | `10` / `46 °C` | default minimum / maximum of the DHW thermostat, both adjustable between 10 and 70 °C |
 
-Polling interval and optional circuits can be changed later under **Configure**.
+Polling interval, optional circuits and the DHW limits can be changed later under **Configure**. Raise the DHW maximum only if your heat pump actually supports higher DHW temperatures.
 
 ### 4. Add the dashboard view
 Open your dashboard → **⋮ → Edit dashboard → ⋮ → Raw configuration editor** and paste the contents of `dashboard/heat-pump-view.yaml` as a new item under `views:`. The images are served by the integration, nothing has to be copied to `/config/www`.

@@ -10,17 +10,22 @@
           "device_id": "Modbus device ID",
           "scan_interval": "Polling interval",
           "circuit2": "Heating circuit 2 installed",
-          "brine": "Brine circuit (ground/water unit)"
+          "brine": "Brine circuit (ground/water unit)",
+          "dhw_min_temp": "DHW minimum temperature",
+          "dhw_max_temp": "DHW maximum temperature"
         },
         "data_description": {
           "host": "IP address of the heat pump",
-          "scan_interval": "Must stay below the heat pump's MaxCommDataRefresh (30 s by default), otherwise it falls back to its own regulation."
+          "scan_interval": "Must stay below the heat pump's MaxCommDataRefresh (30 s by default), otherwise it falls back to its own regulation.",
+          "dhw_min_temp": "Lowest setpoint for the DHW thermostat. Raise the maximum only if your heat pump supports higher DHW temperatures.",
+          "dhw_max_temp": "Highest setpoint for the DHW thermostat. Raise this only if your heat pump supports higher DHW temperatures."
         }
       }
     },
     "error": {
       "cannot_connect": "Cannot connect to the heat pump. Check the address and that ModbusTCP is enabled.",
-      "unknown": "Unexpected error"
+      "unknown": "Unexpected error",
+      "invalid_dhw_range": "DHW minimum temperature must be lower than the maximum."
     },
     "abort": {
       "already_configured": "This heat pump is already configured"
@@ -33,10 +38,14 @@
         "data": {
           "scan_interval": "Polling interval",
           "circuit2": "Heating circuit 2 installed",
-          "brine": "Brine circuit (ground/water unit)"
+          "brine": "Brine circuit (ground/water unit)",
+          "dhw_min_temp": "DHW minimum temperature",
+          "dhw_max_temp": "DHW maximum temperature"
         },
         "data_description": {
-          "scan_interval": "Must stay below the heat pump's MaxCommDataRefresh (30 s by default), otherwise it falls back to its own regulation."
+          "scan_interval": "Must stay below the heat pump's MaxCommDataRefresh (30 s by default), otherwise it falls back to its own regulation.",
+          "dhw_min_temp": "Lowest setpoint for the DHW thermostat.",
+          "dhw_max_temp": "Highest setpoint for the DHW thermostat. Raise this only if your heat pump supports higher DHW temperatures."
         }
       }
     }

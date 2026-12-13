@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import pytest
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import ServiceValidationError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.acond_heatpump.const import (
     CONF_BRINE,
     CONF_CIRCUIT2,
     CONF_DEVICE_ID,
+    CONF_DHW_MAX_TEMP,
+    CONF_DHW_MIN_TEMP,
     CONF_SCAN_INTERVAL,
     DOMAIN,
 )
@@ -127,12 +131,77 @@ async def test_options_add_circuit2(hass: HomeAssistant, fake_acond) -> None:
     entry = await _setup(hass, fake_acond.port)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_SCAN_INTERVAL: 15, CONF_CIRCUIT2: True, CONF_BRINE: True}
+        result["flow_id"],
+        {
+            CONF_SCAN_INTERVAL: 15,
+            CONF_CIRCUIT2: True,
+            CONF_BRINE: True,
+            CONF_DHW_MIN_TEMP: 10,
+            CONF_DHW_MAX_TEMP: 46,
+        },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert hass.states.get("climate.acond_okruh_2") is not None
     assert hass.states.get("sensor.acond_solanka") is not None
+
+
+async def test_dhw_limits_default(hass: HomeAssistant, fake_acond) -> None:
+    await _setup(hass, fake_acond.port)
+
+    assert hass.states.get("climate.acond_tuv").attributes["min_temp"] == 10
+    assert hass.states.get("climate.acond_tuv").attributes["max_temp"] == 46
+
+    # Above the max -> the climate service refuses the value
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            "climate", "set_temperature",
+            {"entity_id": "climate.acond_tuv", "temperature": 60}, blocking=True,
+        )
+
+
+async def test_dhw_limits_from_options(hass: HomeAssistant, fake_acond) -> None:
+    entry = await _setup(hass, fake_acond.port)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_SCAN_INTERVAL: 10,
+            CONF_CIRCUIT2: False,
+            CONF_BRINE: False,
+            CONF_DHW_MIN_TEMP: 15,
+            CONF_DHW_MAX_TEMP: 60,
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+
+    climate = hass.states.get("climate.acond_tuv")
+    assert climate.attributes["min_temp"] == 15
+    assert climate.attributes["max_temp"] == 60
+
+    await hass.services.async_call(
+        "climate", "set_temperature",
+        {"entity_id": "climate.acond_tuv", "temperature": 55}, blocking=True,
+    )
+    assert fake_acond.writes[-1] == (4, 550)
+
+
+async def test_options_invalid_dhw_range(hass: HomeAssistant, fake_acond) -> None:
+    entry = await _setup(hass, fake_acond.port)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_SCAN_INTERVAL: 10,
+            CONF_CIRCUIT2: False,
+            CONF_BRINE: False,
+            CONF_DHW_MIN_TEMP: 60,
+            CONF_DHW_MAX_TEMP: 50,
+        },
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "invalid_dhw_range"}
 
 
 async def test_unload(hass: HomeAssistant, fake_acond) -> None:

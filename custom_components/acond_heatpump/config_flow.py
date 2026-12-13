@@ -16,13 +16,19 @@ from .const import (
     CONF_BRINE,
     CONF_CIRCUIT2,
     CONF_DEVICE_ID,
+    CONF_DHW_MAX_TEMP,
+    CONF_DHW_MIN_TEMP,
     CONF_SCAN_INTERVAL,
     DEFAULT_DEVICE_ID,
+    DEFAULT_DHW_MAX_TEMP,
+    DEFAULT_DHW_MIN_TEMP,
     DEFAULT_PORT,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     IN_HEARTBEAT,
+    MAX_DHW_TEMP,
     MAX_SCAN_INTERVAL,
+    MIN_DHW_TEMP,
     MIN_SCAN_INTERVAL,
 )
 from .modbus import AcondModbusClient, ModbusError
@@ -45,7 +51,37 @@ def _options_schema(defaults: dict[str, Any]) -> dict:
         ),
         vol.Required(CONF_CIRCUIT2, default=defaults.get(CONF_CIRCUIT2, False)): bool,
         vol.Required(CONF_BRINE, default=defaults.get(CONF_BRINE, False)): bool,
+        vol.Required(
+            CONF_DHW_MIN_TEMP, default=defaults.get(CONF_DHW_MIN_TEMP, DEFAULT_DHW_MIN_TEMP)
+        ): selector.NumberSelector(
+            selector.NumberSelectorConfig(
+                min=MIN_DHW_TEMP,
+                max=MAX_DHW_TEMP,
+                step=0.5,
+                unit_of_measurement="°C",
+                mode=selector.NumberSelectorMode.BOX,
+            )
+        ),
+        vol.Required(
+            CONF_DHW_MAX_TEMP, default=defaults.get(CONF_DHW_MAX_TEMP, DEFAULT_DHW_MAX_TEMP)
+        ): selector.NumberSelector(
+            selector.NumberSelectorConfig(
+                min=MIN_DHW_TEMP,
+                max=MAX_DHW_TEMP,
+                step=0.5,
+                unit_of_measurement="°C",
+                mode=selector.NumberSelectorMode.BOX,
+            )
+        ),
     }
+
+
+def _validate(user_input: dict[str, Any]) -> dict[str, str]:
+    dhw_min = float(user_input.get(CONF_DHW_MIN_TEMP, DEFAULT_DHW_MIN_TEMP))
+    dhw_max = float(user_input.get(CONF_DHW_MAX_TEMP, DEFAULT_DHW_MAX_TEMP))
+    if dhw_min >= dhw_max:
+        return {"base": "invalid_dhw_range"}
+    return {}
 
 
 async def _async_test(host: str, port: int, unit: int) -> None:
@@ -68,6 +104,8 @@ class AcondConfigFlow(ConfigFlow, domain=DOMAIN):
             user_input[CONF_PORT] = int(user_input[CONF_PORT])
             user_input[CONF_DEVICE_ID] = int(user_input[CONF_DEVICE_ID])
             user_input[CONF_SCAN_INTERVAL] = int(user_input[CONF_SCAN_INTERVAL])
+            errors = _validate(user_input)
+        if user_input is not None and not errors:
             await self.async_set_unique_id(
                 f"{user_input[CONF_HOST]}:{user_input[CONF_PORT]}:{user_input[CONF_DEVICE_ID]}"
             )
@@ -108,12 +146,18 @@ class AcondConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class AcondOptionsFlow(OptionsFlow):
-    """Scan interval and optional circuits."""
+    """Scan interval, optional circuits and DHW temperature limits."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Manage options."""
+        current = {**self.config_entry.data, **self.config_entry.options}
         if user_input is not None:
             user_input[CONF_SCAN_INTERVAL] = int(user_input[CONF_SCAN_INTERVAL])
+            if errors := _validate(user_input):
+                return self.async_show_form(
+                    step_id="init",
+                    data_schema=vol.Schema(_options_schema({**current, **user_input})),
+                    errors=errors,
+                )
             return self.async_create_entry(data=user_input)
-        current = {**self.config_entry.data, **self.config_entry.options}
         return self.async_show_form(step_id="init", data_schema=vol.Schema(_options_schema(current)))

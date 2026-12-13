@@ -84,8 +84,9 @@ Zkopíruj `custom_components/acond_heatpump` do `/config/custom_components/` a r
 | Interval čtení | `10 s` | 5–25 s, musí být kratší než *MaxCommDataRefresh* |
 | 2. topný okruh | vyp | přidá termostat a senzory okruhu 2 |
 | Okruh solanky | vyp | jen jednotky země/voda |
+| Meze teploty TUV | `10` / `46 °C` | výchozí minimum / maximum termostatu TUV, nastavitelné v rozsahu 10–70 °C |
 
-Interval a volitelné okruhy jde později změnit přes **Konfigurovat**.
+Interval, volitelné okruhy a meze TUV jde později změnit přes **Konfigurovat**. Maximum TUV zvyšte jen tehdy, pokud vaše TČ vyšší teploty TUV skutečně podporuje.
 
 ### 4. Přidej záložku dashboardu
 Otevři dashboard → **⋮ → Upravit dashboard → ⋮ → Editor surové konfigurace** a vlož obsah `dashboard/heat-pump-view.yaml` jako novou položku pod `views:`. Obrázky servíruje integrace, do `/config/www` se nic nekopíruje.
